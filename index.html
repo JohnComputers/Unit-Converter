@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit Converter · Length, weight, temperature & more</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF6E9;
+  --paper-dark:#F1EBD8;
+  --paper-darker:#E8E0C5;
+  --ink:#0E1F3A;
+  --ink-soft:#3A4663;
+  --ink-faint:#8389A0;
+  --rule:#C8C0A8;
+  --rule-soft:#D7D1BB;
+  --accent:#A8311E;
+  --accent-soft:#F5E8E5;
+  --highlight:#FFF5C6;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--paper);
+  background-image:
+    /* light grid like graph paper */
+    linear-gradient(rgba(168,160,140,0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168,160,140,0.08) 1px, transparent 1px);
+  background-size:20px 20px;
+  color:var(--ink);
+  font-family:'IBM Plex Sans',sans-serif;
+  font-size:14px;
+  line-height:1.5;
+  min-height:100vh;
+}
+
+/* HEADER */
+.masthead{
+  text-align:center;
+  padding:32px 20px 22px;
+  border-bottom:2px solid var(--ink);
+  background:var(--paper);
+  position:relative;
+}
+.masthead::after{
+  content:"";
+  position:absolute;
+  bottom:-6px;
+  left:0;right:0;
+  height:1px;
+  background:var(--ink);
+}
+.crest-num{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  letter-spacing:.3em;
+  color:var(--accent);
+  text-transform:uppercase;
+  margin-bottom:6px;
+  font-weight:600;
+}
+.masthead h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:46px;
+  font-weight:600;
+  letter-spacing:-.015em;
+  line-height:1;
+  margin-bottom:8px;
+}
+.masthead h1 .amp{color:var(--accent);font-style:italic}
+.masthead .sub{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+}
+
+/* SHELL */
+.shell{
+  max-width:980px;
+  margin:0 auto;
+  padding:28px 20px 60px;
+}
+
+/* CATEGORY TABS */
+.cat-strip{
+  display:flex;
+  flex-wrap:wrap;
+  gap:0;
+  border:1.5px solid var(--ink);
+  border-radius:0;
+  background:var(--paper);
+  margin-bottom:0;
+  overflow:hidden;
+}
+.cat-strip button{
+  flex:1;
+  min-width:90px;
+  background:transparent;
+  border:0;
+  border-right:1px solid var(--rule);
+  padding:11px 8px;
+  cursor:pointer;
+  font:inherit;
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  font-family:'IBM Plex Mono',monospace;
+  transition:all .12s;
+}
+.cat-strip button:last-child{border-right:0}
+.cat-strip button:hover{background:var(--paper-dark);color:var(--ink)}
+.cat-strip button.active{
+  background:var(--ink);
+  color:var(--paper);
+  font-weight:600;
+}
+
+/* MAIN CONVERTER */
+.converter{
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+  border-top:0;
+  padding:26px 28px 22px;
+}
+
+.converter-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:24px;
+  font-weight:600;
+  margin-bottom:4px;
+}
+.converter-title em{color:var(--accent);font-style:italic}
+.converter-sub{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  margin-bottom:20px;
+}
+
+.input-row{
+  display:grid;
+  grid-template-columns:1fr 50px 1fr;
+  gap:12px;
+  align-items:flex-end;
+  margin-bottom:18px;
+}
+@media(max-width:560px){
+  .input-row{grid-template-columns:1fr;gap:8px}
+  .input-row .swap-col{order:2;display:flex;justify-content:center}
+}
+.input-block label{
+  display:block;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9.5px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  font-weight:500;
+  margin-bottom:6px;
+}
+.input-block .input-flex{
+  display:flex;
+  border:1.5px solid var(--ink);
+  background:var(--paper);
+  border-radius:0;
+  overflow:hidden;
+}
+.input-block input{
+  flex:1;
+  border:0;
+  background:transparent;
+  font:inherit;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:24px;
+  font-weight:500;
+  color:var(--ink);
+  padding:10px 14px;
+  font-feature-settings:"tnum";
+  width:100%;
+}
+.input-block input:focus{outline:0;background:var(--highlight)}
+.input-block select{
+  border:0;
+  background:var(--paper-dark);
+  border-left:1px solid var(--ink);
+  font:inherit;
+  font-size:13px;
+  font-weight:500;
+  padding:0 14px;
+  cursor:pointer;
+  font-family:'IBM Plex Mono',monospace;
+  color:var(--ink);
+  appearance:none;
+  -webkit-appearance:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%230E1F3A' stroke-width='1.5' fill='none'/></svg>");
+  background-repeat:no-repeat;
+  background-position:right 10px center;
+  padding-right:28px;
+  min-width:90px;
+}
+.input-block select:focus{outline:0;background-color:var(--highlight)}
+
+.swap-btn{
+  background:transparent;
+  border:1.5px solid var(--ink);
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--ink);
+  margin:0 auto;
+  transition:all .15s;
+}
+.swap-btn:hover{
+  background:var(--ink);
+  color:var(--paper);
+  transform:rotate(180deg);
+}
+
+/* ALL CONVERSIONS TABLE */
+.all-section{
+  margin-top:14px;
+  border-top:1px dashed var(--rule);
+  padding-top:18px;
+}
+.all-section h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;
+  font-weight:600;
+  margin-bottom:6px;
+}
+.all-section h3 em{color:var(--accent);font-style:italic}
+.all-section .all-sub{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  margin-bottom:12px;
+}
+.all-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+  gap:1px;
+  background:var(--rule);
+  border:1px solid var(--rule);
+}
+.all-cell{
+  background:var(--paper);
+  padding:12px 14px;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  cursor:pointer;
+  transition:background .12s;
+}
+.all-cell:hover{background:var(--paper-dark)}
+.all-cell .name{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  font-weight:500;
+}
+.all-cell .val{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:14px;
+  font-weight:500;
+  color:var(--ink);
+  font-feature-settings:"tnum";
+  word-break:break-all;
+}
+.all-cell.same{
+  background:var(--accent-soft);
+}
+.all-cell.same .val{color:var(--accent);font-weight:600}
+.all-cell.same .name{color:var(--accent)}
+
+/* COMMON CONVERSIONS LIST */
+.common-section{
+  margin-top:24px;
+  background:var(--paper);
+  border:1.5px solid var(--ink);
+  padding:22px 26px;
+}
+.common-section h3{
+  font-family:'Cormorant Garamond',serif;
+  font-size:18px;
+  font-weight:600;
+  margin-bottom:14px;
+}
+.common-section h3 em{color:var(--accent);font-style:italic}
+.common-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));
+  gap:8px;
+}
+.common-row{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:13px;
+  padding:8px 12px;
+  border-bottom:1px dotted var(--rule);
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  cursor:pointer;
+  transition:background .12s;
+}
+.common-row:hover{background:var(--paper-dark)}
+.common-row .from{color:var(--ink)}
+.common-row .arrow{color:var(--accent);margin:0 8px}
+.common-row .to{color:var(--ink);font-weight:600}
+
+/* TICKER */
+.ticker{
+  margin-top:20px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--ink-faint);
+  text-align:center;
+  padding:10px;
+  background:var(--paper);
+  border:1px dashed var(--rule);
+}
+
+footer{
+  text-align:center;
+  margin-top:30px;
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:13px;
+  color:var(--ink-faint);
+}
+
+.toast{
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--ink);
+  color:var(--paper);
+  padding:9px 22px;
+  border:0;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  z-index:50;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s, transform .2s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="crest-num">— Reference No. 04 —</div>
+  <h1>Unit Converter</h1>
+  <div class="sub">length · weight · temperature · volume · area · speed · time · data</div>
+</div>
+
+<div class="shell">
+
+<div class="cat-strip" id="catStrip"></div>
+
+<div class="converter">
+  <div class="converter-title" id="convTitle">Length</div>
+  <div class="converter-sub" id="convSub">METERS · CENTIMETERS · INCHES · FEET</div>
+
+  <div class="input-row">
+    <div class="input-block">
+      <label>From</label>
+      <div class="input-flex">
+        <input type="number" id="fromInput" value="1" step="any">
+        <select id="fromUnit"></select>
+      </div>
+    </div>
+    <div class="swap-col">
+      <button class="swap-btn" id="swapBtn" title="Swap">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+          <path d="M11 3l3 3-3 3M2 6h12M5 13l-3-3 3-3M14 10H2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="input-block">
+      <label>To</label>
+      <div class="input-flex">
+        <input type="number" id="toInput" value="100" step="any">
+        <select id="toUnit"></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="all-section">
+    <h3>All <em>conversions</em></h3>
+    <div class="all-sub">click any value to copy</div>
+    <div class="all-grid" id="allGrid"></div>
+  </div>
+</div>
+
+<div class="common-section" id="commonSection">
+  <h3>Common <em>conversions</em></h3>
+  <div class="common-list" id="commonList"></div>
+</div>
+
+<div class="ticker" id="ticker">— last updated locally · all conversions deterministic —</div>
+
+</div>
+
+<footer>
+  No fuss. No ads. No accounts. Just the numbers.
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+//============================================================
+// UNIT DEFINITIONS — all converted via a base unit
+//============================================================
+const CATEGORIES = {
+  length: {
+    name: 'Length',
+    base: 'm',
+    units: {
+      mm:  { label:'millimeters', short:'mm',  factor: 0.001 },
+      cm:  { label:'centimeters', short:'cm',  factor: 0.01 },
+      m:   { label:'meters',      short:'m',   factor: 1 },
+      km:  { label:'kilometers',  short:'km',  factor: 1000 },
+      in:  { label:'inches',      short:'in',  factor: 0.0254 },
+      ft:  { label:'feet',        short:'ft',  factor: 0.3048 },
+      yd:  { label:'yards',       short:'yd',  factor: 0.9144 },
+      mi:  { label:'miles',       short:'mi',  factor: 1609.344 },
+      nmi: { label:'nautical miles', short:'nmi', factor: 1852 }
+    },
+    common: [
+      { from:1, fromU:'mi', to:'km' },
+      { from:1, fromU:'in', to:'cm' },
+      { from:1, fromU:'ft', to:'m' },
+      { from:1, fromU:'m',  to:'ft' },
+      { from:1, fromU:'km', to:'mi' },
+      { from:1, fromU:'yd', to:'m' }
+    ]
+  },
+  weight: {
+    name: 'Weight',
+    base: 'kg',
+    units: {
+      mg:  { label:'milligrams', short:'mg', factor: 0.000001 },
+      g:   { label:'grams',      short:'g',  factor: 0.001 },
+      kg:  { label:'kilograms',  short:'kg', factor: 1 },
+      t:   { label:'metric tons', short:'t', factor: 1000 },
+      oz:  { label:'ounces',     short:'oz', factor: 0.0283495 },
+      lb:  { label:'pounds',     short:'lb', factor: 0.453592 },
+      st:  { label:'stones',     short:'st', factor: 6.35029 }
+    },
+    common: [
+      { from:1, fromU:'lb', to:'kg' },
+      { from:1, fromU:'kg', to:'lb' },
+      { from:1, fromU:'oz', to:'g' },
+      { from:100, fromU:'g', to:'oz' },
+      { from:1, fromU:'st', to:'kg' }
+    ]
+  },
+  temperature: {
+    name: 'Temperature',
+    base: 'C',
+    isTemp: true,
+    units: {
+      C: { label:'Celsius',    short:'°C' },
+      F: { label:'Fahrenheit', short:'°F' },
+      K: { label:'Kelvin',     short:'K' }
+    },
+    common: [
+      { from:0,    fromU:'C', to:'F' },
+      { from:32,   fromU:'F', to:'C' },
+      { from:100,  fromU:'C', to:'F' },
+      { from:98.6, fromU:'F', to:'C' },
+      { from:0,    fromU:'C', to:'K' },
+    ]
+  },
+  volume: {
+    name: 'Volume',
+    base: 'L',
+    units: {
+      mL:  { label:'milliliters', short:'mL', factor: 0.001 },
+      L:   { label:'liters',      short:'L',  factor: 1 },
+      m3:  { label:'cubic meters', short:'m³', factor: 1000 },
+      tsp: { label:'teaspoons (US)', short:'tsp', factor: 0.00492892 },
+      tbsp:{ label:'tablespoons (US)', short:'tbsp', factor: 0.0147868 },
+      cup: { label:'cups (US)', short:'cup', factor: 0.236588 },
+      flOz:{ label:'fluid ounces (US)', short:'fl oz', factor: 0.0295735 },
+      pt:  { label:'pints (US)', short:'pt', factor: 0.473176 },
+      qt:  { label:'quarts (US)', short:'qt', factor: 0.946353 },
+      gal: { label:'gallons (US)', short:'gal', factor: 3.78541 },
+      galUk:{ label:'gallons (UK)', short:'gal (UK)', factor: 4.54609 }
+    },
+    common: [
+      { from:1, fromU:'gal', to:'L' },
+      { from:1, fromU:'L',   to:'flOz' },
+      { from:1, fromU:'cup', to:'mL' },
+      { from:1, fromU:'tbsp', to:'mL' },
+      { from:1, fromU:'gal', to:'qt' }
+    ]
+  },
+  area: {
+    name: 'Area',
+    base: 'm2',
+    units: {
+      mm2: { label:'square millimeters', short:'mm²', factor: 0.000001 },
+      cm2: { label:'square centimeters', short:'cm²', factor: 0.0001 },
+      m2:  { label:'square meters', short:'m²', factor: 1 },
+      ha:  { label:'hectares', short:'ha', factor: 10000 },
+      km2: { label:'square kilometers', short:'km²', factor: 1000000 },
+      in2: { label:'square inches', short:'in²', factor: 0.00064516 },
+      ft2: { label:'square feet', short:'ft²', factor: 0.092903 },
+      yd2: { label:'square yards', short:'yd²', factor: 0.836127 },
+      ac:  { label:'acres', short:'ac', factor: 4046.86 },
+      mi2: { label:'square miles', short:'mi²', factor: 2589988.11 }
+    },
+    common: [
+      { from:1, fromU:'ac', to:'m2' },
+      { from:1, fromU:'ha', to:'ac' },
+      { from:1000, fromU:'ft2', to:'m2' },
+      { from:1, fromU:'mi2', to:'km2' }
+    ]
+  },
+  speed: {
+    name: 'Speed',
+    base: 'mps',
+    units: {
+      mps: { label:'meters/second', short:'m/s', factor: 1 },
+      kph: { label:'kilometers/hour', short:'km/h', factor: 0.277778 },
+      mph: { label:'miles/hour', short:'mph', factor: 0.44704 },
+      kn:  { label:'knots', short:'kn', factor: 0.514444 },
+      fps: { label:'feet/second', short:'ft/s', factor: 0.3048 }
+    },
+    common: [
+      { from:1, fromU:'mph', to:'kph' },
+      { from:1, fromU:'kph', to:'mph' },
+      { from:60, fromU:'mph', to:'kph' },
+      { from:1, fromU:'kn', to:'kph' }
+    ]
+  },
+  time: {
+    name: 'Time',
+    base: 's',
+    units: {
+      ms:  { label:'milliseconds', short:'ms', factor: 0.001 },
+      s:   { label:'seconds', short:'s', factor: 1 },
+      min: { label:'minutes', short:'min', factor: 60 },
+      h:   { label:'hours', short:'h', factor: 3600 },
+      d:   { label:'days', short:'d', factor: 86400 },
+      wk:  { label:'weeks', short:'wk', factor: 604800 },
+      mo:  { label:'months (avg)', short:'mo', factor: 2629800 },
+      yr:  { label:'years', short:'yr', factor: 31557600 }
+    },
+    common: [
+      { from:1, fromU:'h', to:'min' },
+      { from:1, fromU:'d', to:'h' },
+      { from:1, fromU:'wk', to:'d' },
+      { from:1, fromU:'yr', to:'d' }
+    ]
+  },
+  data: {
+    name: 'Data',
+    base: 'B',
+    units: {
+      b:   { label:'bits', short:'bit', factor: 0.125 },
+      B:   { label:'bytes', short:'B', factor: 1 },
+      KB:  { label:'kilobytes', short:'KB', factor: 1000 },
+      MB:  { label:'megabytes', short:'MB', factor: 1000000 },
+      GB:  { label:'gigabytes', short:'GB', factor: 1000000000 },
+      TB:  { label:'terabytes', short:'TB', factor: 1000000000000 },
+      KiB: { label:'kibibytes (2^10)', short:'KiB', factor: 1024 },
+      MiB: { label:'mebibytes (2^20)', short:'MiB', factor: 1048576 },
+      GiB: { label:'gibibytes (2^30)', short:'GiB', factor: 1073741824 },
+      TiB: { label:'tebibytes (2^40)', short:'TiB', factor: 1099511627776 }
+    },
+    common: [
+      { from:1, fromU:'GB', to:'MB' },
+      { from:1, fromU:'GiB', to:'GB' },
+      { from:1, fromU:'TB', to:'GB' }
+    ]
+  }
+};
+
+//============================================================
+// STATE
+//============================================================
+let activeCat = 'length';
+let fromUnit = 'm';
+let toUnit = 'ft';
+let lastChanged = 'from';
+
+//============================================================
+// CATEGORY STRIP
+//============================================================
+const catStrip = document.getElementById('catStrip');
+catStrip.innerHTML = Object.keys(CATEGORIES).map(k=>`
+  <button data-cat="${k}" ${k===activeCat?'class="active"':''}>${CATEGORIES[k].name}</button>
+`).join('');
+catStrip.addEventListener('click', e=>{
+  const b = e.target.closest('button');
+  if(!b) return;
+  catStrip.querySelectorAll('button').forEach(x=>x.classList.toggle('active', x===b));
+  activeCat = b.dataset.cat;
+  // reset units
+  const keys = Object.keys(CATEGORIES[activeCat].units);
+  fromUnit = keys[0];
+  toUnit = keys[Math.min(1, keys.length-1)] || keys[0];
+  // For temperature, default to Celsius/Fahrenheit
+  if(activeCat === 'temperature'){ fromUnit='C'; toUnit='F'; }
+  // For length default m -> ft
+  if(activeCat === 'length'){ fromUnit='m'; toUnit='ft'; }
+  if(activeCat === 'weight'){ fromUnit='kg'; toUnit='lb'; }
+  if(activeCat === 'volume'){ fromUnit='L'; toUnit='gal'; }
+  if(activeCat === 'speed'){ fromUnit='kph'; toUnit='mph'; }
+  if(activeCat === 'time'){ fromUnit='h'; toUnit='min'; }
+  if(activeCat === 'data'){ fromUnit='GB'; toUnit='MB'; }
+  if(activeCat === 'area'){ fromUnit='m2'; toUnit='ft2'; }
+  document.getElementById('fromInput').value = 1;
+  rebuildUnits();
+  recompute('from');
+  renderCommon();
+  document.getElementById('convTitle').textContent = CATEGORIES[activeCat].name;
+  const unitNames = Object.values(CATEGORIES[activeCat].units).map(u=>u.short).join(' · ');
+  document.getElementById('convSub').textContent = unitNames.toUpperCase();
+});
+
+//============================================================
+// UNIT DROPDOWNS
+//============================================================
+function rebuildUnits(){
+  const cat = CATEGORIES[activeCat];
+  const opts = Object.entries(cat.units).map(([k,u])=>`<option value="${k}">${u.short} (${u.label})</option>`).join('');
+  document.getElementById('fromUnit').innerHTML = opts;
+  document.getElementById('toUnit').innerHTML = opts;
+  document.getElementById('fromUnit').value = fromUnit;
+  document.getElementById('toUnit').value = toUnit;
+}
+
+//============================================================
+// CONVERSION
+//============================================================
+function convert(value, fromU, toU){
+  const cat = CATEGORIES[activeCat];
+  if(cat.isTemp){
+    // Convert from -> Celsius first
+    let c;
+    if(fromU === 'C') c = value;
+    else if(fromU === 'F') c = (value - 32) * 5/9;
+    else if(fromU === 'K') c = value - 273.15;
+    // Then Celsius -> target
+    if(toU === 'C') return c;
+    if(toU === 'F') return c * 9/5 + 32;
+    if(toU === 'K') return c + 273.15;
+  } else {
+    // Convert via base
+    const baseVal = value * cat.units[fromU].factor;
+    return baseVal / cat.units[toU].factor;
+  }
+}
+
+function recompute(source){
+  lastChanged = source;
+  if(source === 'from'){
+    const val = parseFloat(document.getElementById('fromInput').value);
+    if(isNaN(val)){
+      document.getElementById('toInput').value = '';
+    } else {
+      const result = convert(val, fromUnit, toUnit);
+      document.getElementById('toInput').value = formatResult(result);
+    }
+  } else {
+    const val = parseFloat(document.getElementById('toInput').value);
+    if(isNaN(val)){
+      document.getElementById('fromInput').value = '';
+    } else {
+      const result = convert(val, toUnit, fromUnit);
+      document.getElementById('fromInput').value = formatResult(result);
+    }
+  }
+  renderAllConversions();
+}
+
+function formatResult(n){
+  if(!isFinite(n)) return '—';
+  const abs = Math.abs(n);
+  if(abs === 0) return '0';
+  if(abs < 0.0001 || abs >= 1e10){
+    return n.toExponential(4);
+  }
+  // sig figs based on magnitude
+  if(abs < 1){
+    return parseFloat(n.toPrecision(6)).toString();
+  }
+  if(abs < 100){
+    return parseFloat(n.toFixed(4)).toString();
+  }
+  if(abs < 10000){
+    return parseFloat(n.toFixed(2)).toString();
+  }
+  return Math.round(n).toLocaleString('en-US');
+}
+
+//============================================================
+// EVENT WIRING
+//============================================================
+document.getElementById('fromInput').addEventListener('input', ()=>recompute('from'));
+document.getElementById('toInput').addEventListener('input', ()=>recompute('to'));
+document.getElementById('fromUnit').addEventListener('change', e=>{
+  fromUnit = e.target.value;
+  recompute(lastChanged === 'to' ? 'to' : 'from');
+});
+document.getElementById('toUnit').addEventListener('change', e=>{
+  toUnit = e.target.value;
+  recompute(lastChanged === 'to' ? 'to' : 'from');
+});
+document.getElementById('swapBtn').addEventListener('click', ()=>{
+  [fromUnit, toUnit] = [toUnit, fromUnit];
+  document.getElementById('fromUnit').value = fromUnit;
+  document.getElementById('toUnit').value = toUnit;
+  // swap input values
+  const f = document.getElementById('fromInput').value;
+  const t = document.getElementById('toInput').value;
+  document.getElementById('fromInput').value = t;
+  document.getElementById('toInput').value = f;
+  recompute('from');
+});
+
+//============================================================
+// ALL CONVERSIONS GRID
+//============================================================
+function renderAllConversions(){
+  const fromVal = parseFloat(document.getElementById('fromInput').value);
+  const grid = document.getElementById('allGrid');
+  if(isNaN(fromVal)){ grid.innerHTML = ''; return; }
+  const cat = CATEGORIES[activeCat];
+  grid.innerHTML = Object.entries(cat.units).map(([k,u])=>{
+    const result = convert(fromVal, fromUnit, k);
+    const isSame = k === fromUnit;
+    return `<div class="all-cell ${isSame?'same':''}" data-copy="${formatResult(result)} ${u.short}">
+      <div class="name">${u.short}</div>
+      <div class="val">${formatResult(result)}</div>
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.all-cell').forEach(cell=>{
+    cell.addEventListener('click', ()=>{
+      navigator.clipboard.writeText(cell.dataset.copy).then(()=>showToast(`Copied ${cell.dataset.copy}`));
+    });
+  });
+}
+
+//============================================================
+// COMMON CONVERSIONS
+//============================================================
+function renderCommon(){
+  const cat = CATEGORIES[activeCat];
+  const list = document.getElementById('commonList');
+  list.innerHTML = cat.common.map(c=>{
+    const result = convert(c.from, c.fromU, c.to);
+    const fromU = cat.units[c.fromU].short;
+    const toU = cat.units[c.to].short;
+    return `<div class="common-row" data-from="${c.from}" data-fromU="${c.fromU}" data-toU="${c.to}">
+      <span class="from">${c.from} ${fromU}</span>
+      <span class="arrow">=</span>
+      <span class="to">${formatResult(result)} ${toU}</span>
+    </div>`;
+  }).join('');
+  list.querySelectorAll('.common-row').forEach(row=>{
+    row.addEventListener('click', ()=>{
+      fromUnit = row.dataset.fromU;
+      toUnit = row.dataset.toU;
+      document.getElementById('fromUnit').value = fromUnit;
+      document.getElementById('toUnit').value = toUnit;
+      document.getElementById('fromInput').value = row.dataset.from;
+      recompute('from');
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+  });
+}
+
+//============================================================
+// HELPERS
+//============================================================
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 1500);
+}
+
+//============================================================
+// INIT
+//============================================================
+rebuildUnits();
+recompute('from');
+renderCommon();
+</script>
+</body>
+</html>
